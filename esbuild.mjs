@@ -3,7 +3,7 @@ import * as fs from "node:fs";
 
 fs.rmSync('dist', { recursive: true, force: true });
 fs.mkdirSync('dist', { recursive: true });
-fs.cpSync('jpostcode-data/data/json', 'dist/jpostcode-data/data/json', {recursive: true});
+fs.cpSync('data/json', 'dist/jpostcode-data/data/json', {recursive: true});
 fs.copyFileSync('jpostcode-data/LICENSE.txt', 'dist/jpostcode-data/LICENSE.txt');
 
 const licenseBanner = `/*!

@@ -1,26 +1,27 @@
-name: Auto Publish to npm on Submodule Update
+name: Auto Publish to npm on Data Update
 
 on:
   schedule:
     - cron: "0 1 1 * *"  # Runs at 1 AM UTC on the first day of each month
   workflow_dispatch:  # Allows manual trigger
-  push:
-    paths:
-      - "jpostcode-data/**"  # Replace with your actual submodule path
-    branches:
-      - main
+
+concurrency:
+  group: auto-publish
 
 jobs:
   check-and-publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment: npm-publish
     permissions:
       contents: write
       id-token: write
+      deployments: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          ref: main
           submodules: true
           fetch-depth: 0
 
@@ -30,62 +31,78 @@ jobs:
           node-version: '24'
           registry-url: 'https://registry.npmjs.org'
 
-      - name: Check for submodule updates
-        id: check_submodule
+      # jpostcode-data の .ruby-version (パッチ版まで固定) は使わない。
+      # ランナーの OS が上がるとその版を入れられず失敗するため
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+
+      - name: Generate postal code data
+        run: npm run update-data
+
+      # 前回公開したタグと比べる。公開前に失敗しても、再実行すれば公開まで進む
+      - name: Check for data changes since the last release
         run: |
-          if curl -s "https://api.github.com/repos/kufu/jpostcode-data/pulls" |jq '.[].title'|grep -q "bundle exec rake jpostcode:data:update_all"; then
-            echo 'has a pull request'
-            echo "SUBMODULE_CHANGED=true" >> $GITHUB_ENV
+          git add data/json
+          LAST_TAG=$(git describe --tags --abbrev=0 --match '[0-9]*')
+          if git diff --cached --quiet "$LAST_TAG" -- data/json; then
+            echo "No data changes since $LAST_TAG"
           else
-            echo 'no pull requests'
+            echo "DATA_CHANGED=true" >> "$GITHUB_ENV"
           fi
 
-      - name: Fetch the Pull Request
-        if: env.SUBMODULE_CHANGED == 'true'
-        run: |
-          pr_number=$(node scripts/find-pull-request.js)
-          if [[ "$pr_number" != "undefined" && -n "$pr_number" ]]; then
-              echo "処理を実行: $pr_number"
-              cd jpostcode-data && git fetch origin refs/pull/$pr_number/merge:pr-$pr_number && git checkout pr-$pr_number
-          else
-              echo "出力がundefinedのため、処理をスキップ"
-              echo "SUBMODULE_CHANGED=false" >> $GITHUB_ENV
-          fi
-
-      - name: Configure Git
-        if: env.SUBMODULE_CHANGED == 'true'
-        run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions@github.com"
-
-      - name: Extract major and minor version & set new version
-        if: env.SUBMODULE_CHANGED == 'true'
+      - name: Set new version
+        if: env.DATA_CHANGED == 'true'
         run: |
           MAJOR_MINOR=$(jq -r '.version' package.json | awk -F. '{print $1"."$2}')
-          TIMESTAMP=$(date +'%Y%m')
-          NEW_VERSION="$MAJOR_MINOR.$TIMESTAMP"
-          echo "NEW_VERSION=$NEW_VERSION" >> $GITHUB_ENV
+          NEW_VERSION="$MAJOR_MINOR.$(date +'%Y%m')"
+          echo "NEW_VERSION=$NEW_VERSION" >> "$GITHUB_ENV"
           jq --arg v "$NEW_VERSION" '.version = $v' package.json > temp.json && mv temp.json package.json
-          echo "Updated package.json version to $NEW_VERSION"
 
-      - name: Commit & Push Changes
-        if: env.SUBMODULE_CHANGED == 'true'
-        run: |
-          git add package.json
-          git add jpostcode-data
-          git commit -m "Updated package.json version to $NEW_VERSION due to submodule update"
-          git push origin main
-
-      - name: Tag the repository with the timestamp
-        if: env.SUBMODULE_CHANGED == 'true'
-        run: |
-          TAG_NAME=$NEW_VERSION
-          git tag -a "$TAG_NAME" -m "Submodule updated on $(date +'%Y-%m-%d %H:%M:%S')"
-          git push origin "$TAG_NAME"
-
-      - name: Publish to npm
-        if: env.SUBMODULE_CHANGED == 'true'
+      # ここで失敗したら、コミットも公開もしない
+      - name: Build and test
+        if: env.DATA_CHANGED == 'true'
         run: |
           npm ci
-          npm run build
-          npm publish
+          npm test
+
+      - name: Commit & Push Changes
+        if: env.DATA_CHANGED == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions@github.com"
+          git add package.json data/json
+          git diff --cached --quiet || git commit -m "Update postal code data and version to $NEW_VERSION"
+          git push origin main
+
+      - name: Publish to npm
+        if: env.DATA_CHANGED == 'true'
+        run: npm publish
+
+      - name: Tag the release
+        if: env.DATA_CHANGED == 'true'
+        run: |
+          git tag -a "$NEW_VERSION" -m "Data updated on $(date +'%Y-%m-%d %H:%M:%S')"
+          git push origin "$NEW_VERSION"
+
+      # GITHUB_TOKEN による push では cloudflare-pages.yml が動かないので、CDN にはここで配信する
+      - name: Prepare files for CDN
+        if: env.DATA_CHANGED == 'true'
+        run: |
+          mkdir -p docs/dist
+          cp -r dist/* docs/dist/
+          # Cloudflare Pages has a 25 MiB per-file limit; the bundled web build is ~57 MiB.
+          rm -f docs/dist/jpostcode-web-bundle.js
+          rm -rf docs/data
+          mkdir -p docs/data
+          cp -r data/* docs/data/
+
+      - name: Deploy to Cloudflare Pages
+        if: env.DATA_CHANGED == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy docs --project-name=jpostcode-js --branch=main --commit-message="Data ${{ env.NEW_VERSION }}"
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}

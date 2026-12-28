@@ -13,7 +13,7 @@
 
 ## 特徴
 
-- 🔄 **毎月自動更新** — 上流の [jpostcode-data](https://github.com/kufu/jpostcode-data) の更新を検知して新バージョンを npm に自動公開
+- 🔄 **毎月自動更新** — [jpostcode-data](https://github.com/kufu/jpostcode-data) の生成プログラムで最新データを取り込み、テストを通ったものを npm に自動公開
 - 🌐 **公式 CDN あり** — Cloudflare Pages からライブラリ本体と郵便番号データを配信
 - ⚡ **API サーバー不要** — ブラウザだけで完結
 - 📖 **カナ表記付き** — 都道府県・市区町村・町域それぞれのカナを返す
@@ -231,15 +231,15 @@ npm で公開されている郵便番号検索ライブラリとの比較です(
 | [japan-postal-code](https://www.npmjs.com/package/japan-postal-code) | 2023-07 | 外部サイト | なし | なし | なし | 1 件 |
 | [yubinbango-core2](https://www.npmjs.com/package/yubinbango-core2) | 2019-05 | 外部サイト | なし | なし | なし | 1 件 |
 
-- 最終リリース: npm 上の最新バージョンの公開年月。jpostcode は上流データの月次更新に追随して自動公開されます
+- 最終リリース: npm 上の最新バージョンの公開年月。jpostcode は日本郵便のデータの月次更新に追随して自動公開されます
 - データの供給: 「同梱」はパッケージにリリース時点のデータを含むもの、「自前ホスト」はデータを自分で配信する必要があるもの、「外部サイト」は作者が用意したサイトから取得するもの。yubinbango-core2 のデータは yubinbango.github.io 側で 2026-05 に更新されています
 - 事業所番号: 大口事業所個別郵便番号の名称・番地を返すかどうか
 - 複数住所: 同じ郵便番号に複数の住所が紐づく場合に全件を配列で返すか、1 件だけ返すか
 
 ## データの鮮度について
 
-- 上流の [jpostcode-data](https://github.com/kufu/jpostcode-data) が月次で日本郵便の最新データを取り込みます
-- 本ライブラリは GitHub Actions で上流の更新を検知し、新バージョンを自動で npm / CDN に公開します
+- 毎月 1 日に GitHub Actions で [jpostcode-data](https://github.com/kufu/jpostcode-data) の生成プログラムを実行し、日本郵便の最新データ(住所は [zipcloud](http://zipcloud.ibsnet.co.jp) 経由)を取り込みます
+- データに変更があり、テストに通れば、新バージョンを自動で npm / CDN に公開します
 - バージョン `MAJOR.MINOR.YYYYMM` の `YYYYMM` がデータ取得時期を表します(例: `1.0.202607` は 2026 年 7 月版)
 - npm を使う場合は依存を更新するだけ、CDN を使う場合は何もしなくても最新になります
 
@@ -262,6 +262,7 @@ npx http-server docs -p 8000
 npm install
 npm run build  # CommonJS / ESM / jpostcode/web / ブラウザ版を生成
 npm test
+npm run update-data  # 郵便番号データ(data/json)を最新にする。Ruby と `git submodule update --init` が必要
 ```
 
 ## 貢献
@@ -270,7 +271,7 @@ issue や Pull Request を歓迎します。
 
 ## 謝辞
 
-このライブラリは [jpostcode-data](https://github.com/kufu/jpostcode-data) (Copyright 2023 SmartHR, Inc., MIT License) のデータを使用しています。メンテナと貢献者の皆様に感謝いたします。
+このライブラリは [jpostcode-data](https://github.com/kufu/jpostcode-data) (Copyright 2023 SmartHR, Inc., MIT License) の生成プログラムとデータ形式を使用しています。メンテナと貢献者の皆様に感謝いたします。
 
 ## ライセンス
 

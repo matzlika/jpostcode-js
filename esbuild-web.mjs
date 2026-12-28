@@ -36,7 +36,7 @@ export { Jpostcode, Address };
 `;
 
 function generateDataBundle() {
-  const dataDir = 'jpostcode-data/data/json';
+  const dataDir = 'data/json';
   const allData = {};
 
   if (fs.existsSync(dataDir)) {

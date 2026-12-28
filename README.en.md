@@ -13,7 +13,7 @@ Versions follow the `MAJOR.MINOR.YYYYMM` format, where `YYYYMM` is the year and 
 
 ## Features
 
-- 🔄 **Auto-updated monthly** — A new version is automatically published to npm whenever the upstream [jpostcode-data](https://github.com/kufu/jpostcode-data) refreshes
+- 🔄 **Auto-updated monthly** — The latest data is generated with the [jpostcode-data](https://github.com/kufu/jpostcode-data) generator and published to npm automatically once the tests pass
 - 🌐 **Official CDN** — Library script and postal data are served from Cloudflare Pages
 - ⚡ **No API server required** — Runs entirely in the browser
 - 📖 **Kana readings** — Returns kana for prefecture, city, and town
@@ -231,15 +231,15 @@ Comparison with other postal code lookup libraries on npm (based on npm metadata
 | [japan-postal-code](https://www.npmjs.com/package/japan-postal-code) | 2023-07 | external site | no | no | no | first only |
 | [yubinbango-core2](https://www.npmjs.com/package/yubinbango-core2) | 2019-05 | external site | no | no | no | first only |
 
-- Last release: publish month of the latest version on npm. jpostcode is published automatically whenever the upstream dataset is updated each month
+- Last release: publish month of the latest version on npm. jpostcode is published automatically following Japan Post's monthly data updates
 - Data delivery: "bundled" ships the data as of the release inside the package, "self-hosted" requires you to serve the data yourself, "external site" fetches from a site run by the author. The yubinbango-core2 data on yubinbango.github.io was last updated in 2026-05
 - Office codes: whether office name and street are returned for large-office postal codes
 - Multiple addresses: whether all addresses sharing a postal code are returned as an array, or only one
 
 ## Data freshness
 
-- The upstream [jpostcode-data](https://github.com/kufu/jpostcode-data) ingests Japan Post's latest dataset every month
-- This library uses GitHub Actions to detect upstream updates and auto-publish a new version to npm and the CDN
+- On the 1st of every month, GitHub Actions runs the [jpostcode-data](https://github.com/kufu/jpostcode-data) generator to ingest Japan Post's latest dataset (addresses come via [zipcloud](http://zipcloud.ibsnet.co.jp))
+- If the data changed and the tests pass, a new version is published to npm and the CDN automatically
 - The `YYYYMM` portion of the `MAJOR.MINOR.YYYYMM` version indicates when the data was sourced (e.g. `1.0.202607` is the July 2026 dataset)
 - npm users just bump the dependency; CDN users get the latest automatically
 
@@ -262,6 +262,7 @@ npx http-server docs -p 8000
 npm install
 npm run build  # builds CommonJS / ESM / jpostcode/web / browser variants
 npm test
+npm run update-data  # refresh the postal code data (data/json); needs Ruby and `git submodule update --init`
 ```
 
 ## Contributing
@@ -270,7 +271,7 @@ Issues and pull requests are welcome.
 
 ## Acknowledgements
 
-This library uses data from [jpostcode-data](https://github.com/kufu/jpostcode-data) (Copyright 2023 SmartHR, Inc., MIT License). Many thanks to its maintainers and contributors.
+This library uses the generator and data format of [jpostcode-data](https://github.com/kufu/jpostcode-data) (Copyright 2023 SmartHR, Inc., MIT License). Many thanks to its maintainers and contributors.
 
 ## License
 

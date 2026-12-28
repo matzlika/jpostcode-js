@@ -6,7 +6,7 @@ import { splitPostalCode, toAddresses } from './lookup';
 class Jpostcode {
   private static DATA_DIR = [
     path.join(__dirname, './jpostcode-data/data/json'),
-    path.join(__dirname, '../jpostcode-data/data/json')
+    path.join(__dirname, '../data/json')
   ].find((dir) => fs.existsSync(dir)) ?? path.join(__dirname, './jpostcode-data/data/json');
 
   static find(postalCode: string): Address[] {

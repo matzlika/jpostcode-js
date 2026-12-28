@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { Jpostcode, Address } from '../src/web';
 
-const DATA_DIR = path.join(__dirname, '../jpostcode-data/data/json');
+const DATA_DIR = path.join(__dirname, '../data/json');
 
 let fetchMock: jest.Mock;
 

@@ -4,7 +4,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const DATA_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '../jpostcode-data/data/json');
+const DATA_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '../data/json');
 
 globalThis.fetch = async (url) => {
   const upper = String(url).match(/(\d{3})\.json$/)?.[1];

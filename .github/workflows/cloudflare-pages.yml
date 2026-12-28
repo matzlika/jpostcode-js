@@ -39,11 +39,11 @@ jobs:
           # Cloudflare Pages has a 25 MiB per-file limit; the bundled web build is ~57 MiB.
           rm -f docs/dist/jpostcode-web-bundle.js
 
-      - name: Copy jpostcode-data for Pages
+      - name: Copy postal code data for Pages
         run: |
           rm -rf docs/data
           mkdir -p docs/data
-          cp -r jpostcode-data/data/* docs/data/
+          cp -r data/* docs/data/
 
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
