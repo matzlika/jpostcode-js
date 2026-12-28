@@ -46,7 +46,7 @@
 
 ライブラリ本体・郵便番号データともに [Cloudflare Pages](https://jpostcode-js.pages.dev/) から配信しています。データはデフォルトで公式 CDN から取得します。自前で配信する場合は `Jpostcode.setBaseUrl('/data/json/')` のように取得元を変更できます([データを自前で配信する](#データを自前で配信する))。
 
-- 上流データの月次更新を反映して自動再配信
+- 日本郵便のデータの月次更新を反映して自動再配信
 - 東京を含む Cloudflare エッジから低レイテンシで配信
 - gzip / brotli 圧縮配信のため、1 回の検索で取得されるのは上 3 桁ごとの 1 ファイル・転送数 KB〜数十 KB
 - JSON データには `s-maxage=2592000`(エッジ 30 日)/ `max-age=86400`(ブラウザ 1 日)のキャッシュヘッダ
@@ -220,19 +220,19 @@ location /data/json/ {
 
 ## 他のライブラリとの比較
 
-npm で公開されている郵便番号検索ライブラリとの比較です(2026 年 9 月時点の npm 公開情報と、各ライブラリの README・型定義に基づく)。
+npm で公開されている郵便番号検索ライブラリとの比較です(2026 年 12 月時点の npm 公開情報と、各ライブラリの README・型定義に基づく)。
 
 | ライブラリ | 最終リリース | データの供給 | 型定義 | カナ | 事業所番号 | 複数住所 |
 | --- | --- | --- | --- | --- | --- | --- |
-| jpostcode | 2026-09(毎月自動) | 同梱 + CDN | あり | 都道府県〜町域 | あり | 全件 |
-| [jposta](https://www.npmjs.com/package/jposta) | 2026-09 | 同梱 | あり | なし | なし | 1 件 |
+| jpostcode | 毎月(自動) | 同梱 + CDN | あり | 都道府県〜町域 | あり | 全件 |
+| [jposta](https://www.npmjs.com/package/jposta) | 2026-12 | 同梱 | あり | なし | なし | 1 件 |
 | [jp-zipcode-lookup](https://www.npmjs.com/package/jp-zipcode-lookup) | 2025-06 | 同梱 | あり | 都道府県・市区町村 | なし | 全件 |
 | [japan-postal-code-oasis](https://www.npmjs.com/package/japan-postal-code-oasis) | 2023-12 | 自前ホスト | なし | なし | なし | 1 件 |
 | [japan-postal-code](https://www.npmjs.com/package/japan-postal-code) | 2023-07 | 外部サイト | なし | なし | なし | 1 件 |
 | [yubinbango-core2](https://www.npmjs.com/package/yubinbango-core2) | 2019-05 | 外部サイト | なし | なし | なし | 1 件 |
 
 - 最終リリース: npm 上の最新バージョンの公開年月。jpostcode は日本郵便のデータの月次更新に追随して自動公開されます
-- データの供給: 「同梱」はパッケージにリリース時点のデータを含むもの、「自前ホスト」はデータを自分で配信する必要があるもの、「外部サイト」は作者が用意したサイトから取得するもの。yubinbango-core2 のデータは yubinbango.github.io 側で 2026-05 に更新されています
+- データの供給: 「同梱」はパッケージにリリース時点のデータを含むもの、「自前ホスト」はデータを自分で配信する必要があるもの、「外部サイト」は作者が用意したサイトから取得するもの。yubinbango-core2 のデータは yubinbango.github.io 側で 2026-12 に更新されています
 - 事業所番号: 大口事業所個別郵便番号の名称・番地を返すかどうか
 - 複数住所: 同じ郵便番号に複数の住所が紐づく場合に全件を配列で返すか、1 件だけ返すか
 

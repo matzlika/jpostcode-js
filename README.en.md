@@ -46,7 +46,7 @@ Copy and paste — it just works.
 
 Both the library and postal code data are distributed via [Cloudflare Pages](https://jpostcode-js.pages.dev/). Data is fetched from the official CDN by default; call `Jpostcode.setBaseUrl('/data/json/')` to serve it yourself (see [Self-hosting the data](#self-hosting-the-data)).
 
-- Re-deployed automatically whenever upstream data is updated
+- Re-deployed automatically following Japan Post's monthly data updates
 - Served from Cloudflare's global edge (including Tokyo) for low latency
 - Served with gzip / brotli compression — each lookup fetches one file per upper-3-digit block, a few KB to a few tens of KB over the wire
 - JSON responses ship with `s-maxage=2592000` (30 days at the edge) / `max-age=86400` (1 day in browsers)
@@ -220,19 +220,19 @@ location /data/json/ {
 
 ## Comparison with other libraries
 
-Comparison with other postal code lookup libraries on npm (based on npm metadata and each library's README and type definitions as of September 2026).
+Comparison with other postal code lookup libraries on npm (based on npm metadata and each library's README and type definitions as of December 2026).
 
 | Library | Last release | Data delivery | Types | Kana | Office codes | Multiple addresses |
 | --- | --- | --- | --- | --- | --- | --- |
-| jpostcode | 2026-09 (monthly, automated) | bundled + CDN | yes | prefecture to town | yes | all |
-| [jposta](https://www.npmjs.com/package/jposta) | 2026-09 | bundled | yes | no | no | first only |
+| jpostcode | monthly (automated) | bundled + CDN | yes | prefecture to town | yes | all |
+| [jposta](https://www.npmjs.com/package/jposta) | 2026-12 | bundled | yes | no | no | first only |
 | [jp-zipcode-lookup](https://www.npmjs.com/package/jp-zipcode-lookup) | 2025-06 | bundled | yes | prefecture / city | no | all |
 | [japan-postal-code-oasis](https://www.npmjs.com/package/japan-postal-code-oasis) | 2023-12 | self-hosted | no | no | no | first only |
 | [japan-postal-code](https://www.npmjs.com/package/japan-postal-code) | 2023-07 | external site | no | no | no | first only |
 | [yubinbango-core2](https://www.npmjs.com/package/yubinbango-core2) | 2019-05 | external site | no | no | no | first only |
 
 - Last release: publish month of the latest version on npm. jpostcode is published automatically following Japan Post's monthly data updates
-- Data delivery: "bundled" ships the data as of the release inside the package, "self-hosted" requires you to serve the data yourself, "external site" fetches from a site run by the author. The yubinbango-core2 data on yubinbango.github.io was last updated in 2026-05
+- Data delivery: "bundled" ships the data as of the release inside the package, "self-hosted" requires you to serve the data yourself, "external site" fetches from a site run by the author. The yubinbango-core2 data on yubinbango.github.io was last updated in 2026-12
 - Office codes: whether office name and street are returned for large-office postal codes
 - Multiple addresses: whether all addresses sharing a postal code are returned as an array, or only one
 
